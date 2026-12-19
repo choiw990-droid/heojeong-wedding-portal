@@ -1178,7 +1178,7 @@
       mcName: "허정",
       mcPhone: "010-4406-6076",
       recipientEmail: "paper979800@gmail.com",
-      web3formsKey: "",
+      web3formsKey: "d7896b60-c889-4b60-b588-034fbbc0cde4",
       formEndpoint: "https://formsubmit.co/ajax/paper979800@gmail.com"
     };
 
@@ -1811,7 +1811,7 @@
         document.getElementById("bar-send").textContent = v ? "전송 중..." : "바로 전송하기";
       };
 
-      if (window.location.protocol !== "file:") {
+      if (CONFIG.web3formsKey || window.location.protocol !== "file:") {
         setLoad(true);
         showStatus("허정 사회자님께 전체 내용을 전송하고 있습니다...");
         const ctrl = new AbortController();
