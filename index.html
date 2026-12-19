@@ -437,8 +437,8 @@
           <span class="meta-val">허정 사회자 · 010-4406-6076</span>
         </div>
         <div>
-          <span class="meta-label">자동 회신 메일</span>
-          <span class="meta-val">paper979800@gmail.com</span>
+          <span class="meta-label">회신 방법</span>
+          <span class="meta-val">작성 후 전송 버튼 클릭 (자동 접수)</span>
         </div>
       </div>
       <div class="journey-strip">
@@ -1132,11 +1132,6 @@
         </div>
 
         <div class="preview-box" id="summary-text" aria-live="polite"></div>
-
-        <div class="recipient-strip">
-          <span style="color:var(--ink-muted);">자동 전송 수신처</span>
-          <span style="font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums;">paper979800@gmail.com</span>
-        </div>
 
         <div class="btn-group">
           <button type="button" class="apple-btn apple-btn-full apple-btn-primary" id="btn-send">
@@ -1870,7 +1865,7 @@
             });
             if (wRes && wRes.ok) {
               setLoad(false);
-              showStatus("허정 사회자님(paper979800@gmail.com)께 정상적으로 전송되었습니다.");
+              showStatus("허정 사회자님께 정상적으로 전송되었습니다.");
               return;
             }
           }
