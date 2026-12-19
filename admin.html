@@ -346,6 +346,7 @@
               <div class="detail-sub" id="d-sub"></div>
             </div>
             <div class="detail-actions">
+              <button type="button" class="btn btn-outline" id="btn-open-form">작성 폼 그대로 보기</button>
               <button type="button" class="btn btn-subtle" id="btn-toggle-view">원문 보기</button>
               <button type="button" class="btn btn-primary" id="btn-copy">전체 복사</button>
               <button type="button" class="btn btn-subtle" id="btn-txt">.txt 저장</button>
@@ -827,6 +828,35 @@
       document.getElementById("d-full").classList.toggle("hidden", !rawMode);
       document.getElementById("btn-toggle-view").textContent = rawMode ? "카드 보기" : "원문 보기";
 
+      document.getElementById("btn-open-form").onclick = () => {
+        const hasFull = Boolean(r.detail && r.detail.formState);
+        const snap = hasFull
+          ? {
+              mode: "full",
+              meta: { groom: r.groom, bride: r.bride, weddingDateTime: pd.fullKorean, venue: r.venue },
+              formState: r.detail.formState
+            }
+          : {
+              mode: "partial",
+              meta: { groom: r.groom, bride: r.bride, weddingDateTime: pd.fullKorean, venue: r.venue },
+              formState: {
+                values: {
+                  "wedding-date": pd.dateKey || "",
+                  "wedding-time": pd.timeStr !== "미정" ? pd.timeStr : "",
+                  "venue-name": r.venue || "",
+                  "groom-name": r.groom || "",
+                  "bride-name": r.bride || ""
+                },
+                radios: {},
+                checks: {}
+              }
+            };
+        localStorage.setItem("hj_readonly_snapshot", JSON.stringify(snap));
+        const targetUrl = window.location.protocol === "file:"
+          ? "허정사회자_웨딩_올인원_안내포털.html?view=readonly"
+          : "index.html?view=readonly";
+        window.open(targetUrl, "_blank");
+      };
       document.getElementById("btn-copy").onclick = async () => {
         try { await navigator.clipboard.writeText(r.fullText || ""); showToast("전체 내용을 복사했습니다."); }
         catch { showToast("복사에 실패했습니다."); }

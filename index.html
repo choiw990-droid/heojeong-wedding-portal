@@ -1806,6 +1806,114 @@
       catch { const ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); document.body.removeChild(ta); showStatus("전체 내용을 복사했습니다."); }
     }
 
+    function captureFormState() {
+      const values = {};
+      document.querySelectorAll("#wedding-form input[id], #wedding-form select[id], #wedding-form textarea[id], #custom-music-note").forEach((el) => {
+        if (el.type === "checkbox" || el.type === "radio") return;
+        values[el.id] = el.value;
+      });
+      const radios = {};
+      form.querySelectorAll('input[type="radio"]:checked').forEach((el) => { radios[el.name] = el.value; });
+      const checks = {};
+      form.querySelectorAll('input[type="checkbox"]:checked').forEach((el) => {
+        if (!checks[el.name]) checks[el.name] = [];
+        checks[el.name].push(el.value);
+      });
+      return {
+        values,
+        radios,
+        checks,
+        selectedVow,
+        selectedDecl,
+        selectedMusic,
+        customOrder,
+        hasCustomOrder,
+        customSteps
+      };
+    }
+
+    function applyReadOnlySnapshot(payload) {
+      if (!payload || !payload.formState) return;
+      const fs = payload.formState;
+      // Reset all inputs first
+      form.querySelectorAll('input[type="radio"], input[type="checkbox"]').forEach((el) => { el.checked = false; });
+      if (fs.values) {
+        Object.entries(fs.values).forEach(([id, v]) => {
+          const el = document.getElementById(id);
+          if (el) el.value = v || "";
+        });
+      }
+      if (fs.radios) {
+        Object.entries(fs.radios).forEach(([name, v]) => {
+          const el = form.querySelector(`input[type="radio"][name="${name}"][value="${CSS.escape(v)}"]`);
+          if (el) el.checked = true;
+        });
+      }
+      if (fs.checks) {
+        Object.entries(fs.checks).forEach(([name, arr]) => {
+          (arr || []).forEach((v) => {
+            const el = form.querySelector(`input[type="checkbox"][name="${name}"][value="${CSS.escape(v)}"]`);
+            if (el) el.checked = true;
+          });
+        });
+      }
+      if (fs.selectedVow) {
+        selectedVow = fs.selectedVow;
+        const vIdx = VOWS.findIndex((x) => x.id === selectedVow.id);
+        if (vIdx >= 0) vowIdx = vIdx;
+        if (selectedVow.edited) {
+          document.getElementById("vow-editor-wrap").classList.remove("hidden");
+          document.getElementById("vow-editor").value = selectedVow.text || "";
+        }
+      }
+      if (fs.selectedDecl) {
+        selectedDecl = fs.selectedDecl;
+        const dIdx = DECLS.findIndex((x) => x.id === selectedDecl.id);
+        if (dIdx >= 0) declIdx = dIdx;
+        if (selectedDecl.edited) {
+          document.getElementById("decl-editor-wrap").classList.remove("hidden");
+          document.getElementById("decl-editor").value = selectedDecl.text || "";
+        }
+      }
+      if (fs.selectedMusic) {
+        Object.keys(selectedMusic).forEach((k) => { selectedMusic[k] = fs.selectedMusic[k] || null; });
+      }
+      if (Array.isArray(fs.customSteps)) customSteps = fs.customSteps;
+      if (Array.isArray(fs.customOrder)) customOrder = fs.customOrder;
+      hasCustomOrder = Boolean(fs.hasCustomOrder);
+
+      renderBook("vow");
+      renderBook("decl");
+      renderMusic();
+      renderAll();
+
+      // Banner at top
+      const banner = document.createElement("div");
+      banner.style.cssText = "background:#1d1d1f;color:#ffffff;padding:12px 20px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;font-size:13.5px;";
+      const meta = payload.meta || {};
+      const titleTxt = payload.mode === "partial"
+        ? `[노션 예약 정보 미리보기 · 설문 제출 전] ${meta.groom || ""}·${meta.bride || ""}님 (${meta.weddingDateTime || ""} ${meta.venue || ""})`
+        : `[작성 폼 그대로 보기 · 읽기 전용] ${meta.groom || ""}·${meta.bride || ""}님 (${meta.weddingDateTime || ""} ${meta.venue || ""})`;
+      banner.innerHTML = `
+        <span><strong>${titleTxt}</strong></span>
+        <span style="display:inline-flex;gap:8px;">
+          <button type="button" class="apple-btn apple-btn-primary" style="min-block-size:34px;padding:5px 14px;font-size:12.5px;" onclick="window.print()">인쇄 / PDF 저장</button>
+          <button type="button" class="apple-btn apple-btn-subtle" style="min-block-size:34px;padding:5px 14px;font-size:12.5px;" onclick="window.close()">창 닫기</button>
+        </span>
+      `;
+      document.body.prepend(banner);
+
+      // Lock form controls read-only
+      document.querySelectorAll("#wedding-form input, #wedding-form select, #wedding-form textarea, #vow-editor, #decl-editor, #custom-music-note, #custom-step-input").forEach((el) => {
+        el.disabled = true;
+      });
+      ["btn-send", "bar-send", "btn-add-step", "btn-reset-order", "vow-select-btn", "vow-edit-btn", "vow-skip-btn", "decl-select-btn", "decl-edit-btn", "decl-skip-btn"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add("hidden");
+      });
+      document.querySelectorAll(".tl-controls, .tl-drag").forEach((el) => el.classList.add("hidden"));
+    }
+
     async function handleSend() {
       const data = collectReport();
       const subject = `[웨딩 올인원 회신] ${data.groom}·${data.bride}님 (${data.date} ${data.venue})`;
@@ -1839,7 +1947,8 @@
                 vowTitle: data.vowTitle,
                 declTitle: data.declTitle,
                 musicSummary: data.musicSummary,
-                fullText: data.text
+                fullText: data.text,
+                formState: captureFormState()
               })
             });
             clearTimeout(timer);
@@ -1897,6 +2006,13 @@
     renderBook("decl");
     renderMusic();
     renderAll();
+
+    if (new URLSearchParams(window.location.search).get("view") === "readonly") {
+      try {
+        const snap = JSON.parse(localStorage.getItem("hj_readonly_snapshot") || "null");
+        if (snap) applyReadOnlySnapshot(snap);
+      } catch {}
+    }
   </script>
 </body>
 </html>
