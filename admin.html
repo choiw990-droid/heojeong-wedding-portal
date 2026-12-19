@@ -11,7 +11,7 @@
     :root {
       --canvas: #f5f5f7;
       --surface: #ffffff;
-      --glass: rgba(255, 255, 255, 0.85);
+      --glass: rgba(255, 255, 255, 0.86);
       --border: rgba(29, 29, 31, 0.08);
       --border-strong: rgba(29, 29, 31, 0.16);
       --ink: #1d1d1f;
@@ -22,7 +22,6 @@
       --blue-tint: rgba(0, 113, 227, 0.08);
       --blue-border: rgba(0, 113, 227, 0.36);
       --green: #1d7a46;
-      --green-tint: rgba(29, 122, 70, 0.10);
       --radius-card: 18px;
       --radius-control: 12px;
       --radius-pill: 980px;
@@ -50,7 +49,7 @@
       border-bottom: 1px solid var(--border);
     }
     .top-bar-inner {
-      max-width: 1240px; margin: 0 auto; height: 56px; padding: 0 20px;
+      max-width: 1320px; margin: 0 auto; height: 56px; padding: 0 20px;
       display: flex; align-items: center; justify-content: space-between; gap: 12px;
     }
     .brand { font-size: 15px; font-weight: 600; color: var(--ink); }
@@ -63,18 +62,16 @@
 
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      font-family: var(--font-text); font-size: 13.5px; font-weight: 500;
-      padding: 8px 14px; min-block-size: 38px; border-radius: var(--radius-pill);
-      cursor: pointer; text-decoration: none; border: 1px solid transparent;
+      font-family: var(--font-text); font-size: 13px; font-weight: 500;
+      padding: 7px 14px; min-block-size: 36px; border-radius: var(--radius-pill);
+      cursor: pointer; text-decoration: none; border: 1px solid transparent; white-space: nowrap;
     }
     .btn-primary { background: var(--blue); color: #ffffff; border-color: var(--blue); }
     .btn-outline { background: var(--surface); color: var(--blue-link); border-color: var(--blue-link); }
     .btn-subtle { background: var(--canvas); color: var(--ink-secondary); border-color: var(--border); }
 
     /* PIN Gate */
-    .pin-wrap {
-      max-width: 400px; margin: 80px auto; padding: 0 16px;
-    }
+    .pin-wrap { max-width: 400px; margin: 80px auto; padding: 0 16px; }
     .pin-card {
       background: var(--surface); border: 1px solid var(--border);
       border-radius: var(--radius-card); padding: 32px 24px; text-align: center;
@@ -90,71 +87,85 @@
     .pin-input:focus { outline: 2px solid var(--blue); border-color: var(--blue); background: var(--surface); }
     .pin-err { font-size: 13px; color: #c9342b; min-height: 20px; margin-top: 8px; }
 
-    /* Main Workspace */
-    .container {
-      max-width: 1240px; margin: 0 auto; padding: 24px 20px 48px;
-    }
+    /* Split Workspace (Left list + Right instant detail) */
+    .container { max-width: 1320px; margin: 0 auto; padding: 20px 16px 40px; }
     .grid {
-      display: grid; grid-template-columns: 360px minmax(0, 1fr); gap: 20px; align-items: start;
+      display: grid;
+      grid-template-columns: minmax(250px, 320px) minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
     }
     .card {
       background: var(--surface); border: 1px solid var(--border);
-      border-radius: var(--radius-card); padding: 20px;
+      border-radius: var(--radius-card); padding: 18px;
     }
+    .list-col { position: sticky; top: 72px; }
+    .detail-col { position: sticky; top: 72px; max-height: calc(100vh - 92px); overflow-y: auto; }
+
     .search-input {
-      width: 100%; font-family: var(--font-text); font-size: 15px;
+      width: 100%; font-family: var(--font-text); font-size: 14.5px;
       background: var(--canvas); border: 1px solid transparent; border-radius: var(--radius-control);
-      padding: 10px 14px; min-block-size: 42px; margin-bottom: 12px;
+      padding: 10px 12px; min-block-size: 42px; margin-bottom: 12px;
     }
     .search-input:focus { background: var(--surface); border-color: var(--blue); outline: 2px solid var(--blue); }
 
-    .list { display: flex; flex-direction: column; gap: 8px; max-height: calc(100vh - 200px); overflow-y: auto; }
+    .list { display: flex; flex-direction: column; gap: 8px; max-height: calc(100vh - 180px); overflow-y: auto; }
     .list-item {
       text-align: left; width: 100%; background: var(--canvas); border: 1px solid transparent;
-      border-radius: 14px; padding: 14px; cursor: pointer; font-family: var(--font-text);
+      border-radius: 14px; padding: 13px; cursor: pointer; font-family: var(--font-text);
+      transition: background 0.12s ease, border-color 0.12s ease;
     }
     .list-item.active { background: var(--blue-tint); border-color: var(--blue-border); }
-    .li-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 4px; }
+    .li-top { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; margin-bottom: 4px; }
     .li-names { font-size: 15px; font-weight: 600; color: var(--ink); }
-    .li-date { font-size: 12px; font-weight: 600; color: var(--blue-link); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .list-item.active .li-names { color: var(--blue-link); }
+    .li-date { font-size: 11.5px; font-weight: 600; color: var(--blue-link); font-variant-numeric: tabular-nums; white-space: nowrap; }
     .li-venue { font-size: 13px; color: var(--ink-secondary); margin-bottom: 6px; }
-    .li-meta { display: flex; flex-wrap: wrap; gap: 5px; font-size: 11.5px; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+    .li-meta { display: flex; flex-wrap: wrap; gap: 5px; font-size: 11px; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
     .tag { background: var(--surface); border: 1px solid var(--border); padding: 2px 7px; border-radius: 5px; }
 
     /* Detail Panel */
     .detail-head {
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start;
-      gap: 12px; padding-bottom: 16px; border-bottom: 1px solid var(--border); margin-bottom: 18px;
+      gap: 12px; padding-bottom: 14px; border-bottom: 1px solid var(--border); margin-bottom: 16px;
     }
-    .detail-title { font-family: var(--font-display); font-size: 24px; font-weight: 600; color: var(--ink); }
-    .detail-sub { font-size: 13.5px; color: var(--ink-muted); margin-top: 4px; font-variant-numeric: tabular-nums; }
-    .detail-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .detail-title { font-family: var(--font-display); font-size: 22px; font-weight: 600; color: var(--ink); }
+    .detail-sub { font-size: 13px; color: var(--ink-muted); margin-top: 4px; font-variant-numeric: tabular-nums; }
+    .detail-actions { display: flex; flex-wrap: wrap; gap: 6px; }
 
     .meta-grid {
-      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 18px;
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 16px;
     }
-    .meta-box {
-      background: var(--canvas); border-radius: 12px; padding: 12px 14px;
-    }
+    .meta-box { background: var(--canvas); border-radius: 12px; padding: 11px 14px; }
     .meta-label { font-size: 11.5px; font-weight: 600; color: var(--ink-muted); margin-bottom: 3px; }
-    .meta-val { font-size: 14px; font-weight: 500; color: var(--ink); }
+    .meta-val { font-size: 13.5px; font-weight: 500; color: var(--ink); }
+
+    .sections-stack { display: flex; flex-direction: column; gap: 12px; }
+    .resp-sec {
+      background: #fbfbfd; border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px;
+    }
+    .resp-sec-title {
+      font-size: 13.5px; font-weight: 600; color: var(--blue-link);
+      margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px solid var(--border);
+    }
+    .resp-sec-body {
+      font-size: 13.5px; line-height: 1.72; color: var(--ink); white-space: pre-wrap;
+      font-variant-numeric: tabular-nums;
+    }
 
     .report-box {
       background: #fbfbfd; border: 1px solid var(--border-strong); border-radius: 14px;
-      padding: 20px; font-size: 14px; line-height: 1.75; color: var(--ink);
+      padding: 18px; font-size: 13.5px; line-height: 1.75; color: var(--ink);
       white-space: pre-wrap; font-variant-numeric: tabular-nums;
     }
-    .empty-state {
-      text-align: center; padding: 48px 20px; color: var(--ink-muted); font-size: 14.5px;
-    }
-    .status-toast {
-      font-size: 13px; color: var(--green); font-weight: 500; margin-top: 10px; min-height: 20px;
-    }
+    .empty-state { text-align: center; padding: 48px 20px; color: var(--ink-muted); font-size: 14px; }
+    .status-toast { font-size: 13px; color: var(--green); font-weight: 500; margin-top: 10px; min-height: 20px; }
     .hidden { display: none !important; }
 
-    @media (max-width: 900px) {
+    @media (max-width: 640px) {
       .grid { grid-template-columns: 1fr; }
-      .list { max-height: 300px; }
+      .list-col, .detail-col { position: static; max-height: none; }
+      .list { max-height: 240px; }
       .meta-grid { grid-template-columns: 1fr; }
     }
     @media print {
@@ -162,7 +173,7 @@
       body { background: #ffffff; }
       .container { padding: 0; max-width: 100%; }
       .grid { grid-template-columns: 1fr; }
-      .card { border: none; padding: 0; }
+      .detail-col { position: static; max-height: none; border: none; padding: 0; }
     }
   </style>
 </head>
@@ -173,7 +184,7 @@
       <div class="top-actions hidden" id="top-actions">
         <span class="count-pill" id="total-count">0건</span>
         <button type="button" class="btn btn-subtle" id="btn-refresh">새로고침</button>
-        <a class="btn btn-outline" href="https://docs.google.com/spreadsheets/d/1zD1oOd0MVi5sqPGFNIKdkWmD-QrfLnsJQPAu5K7vBKw/edit" target="_blank" rel="noopener noreferrer">구글 시트 열기</a>
+        <a class="btn btn-outline" href="https://docs.google.com/spreadsheets/d/1zD1oOd0MVi5sqPGFNIKdkWmD-QrfLnsJQPAu5K7vBKw/edit" target="_blank" rel="noopener noreferrer">구글 시트</a>
       </div>
     </div>
   </nav>
@@ -195,8 +206,8 @@
         <div class="list" id="couple-list"></div>
       </aside>
 
-      <section class="card" id="detail-panel">
-        <div class="empty-state" id="detail-empty">좌측 목록에서 신랑·신부님을 선택하면 전체 회신 내용이 표시됩니다.</div>
+      <section class="card detail-col" id="detail-panel">
+        <div class="empty-state" id="detail-empty">좌측 목록에서 신랑·신부님을 클릭하면 오른쪽에 전체 회신 내용이 바로 표시됩니다.</div>
         <div class="hidden" id="detail-content">
           <div class="detail-head">
             <div>
@@ -204,8 +215,9 @@
               <div class="detail-sub" id="d-sub"></div>
             </div>
             <div class="detail-actions">
+              <button type="button" class="btn btn-subtle" id="btn-toggle-view">원문 보기</button>
               <button type="button" class="btn btn-primary" id="btn-copy">전체 복사</button>
-              <button type="button" class="btn btn-subtle" id="btn-txt">파일 저장 (.txt)</button>
+              <button type="button" class="btn btn-subtle" id="btn-txt">.txt 저장</button>
               <button type="button" class="btn btn-subtle" onclick="window.print()">인쇄 / PDF</button>
             </div>
           </div>
@@ -217,7 +229,8 @@
             <div class="meta-box"><div class="meta-label">서약서 · 선언문</div><div class="meta-val" id="d-docs"></div></div>
           </div>
 
-          <div class="report-box" id="d-full"></div>
+          <div class="sections-stack" id="d-cards"></div>
+          <div class="report-box hidden" id="d-full"></div>
           <div class="status-toast" id="toast"></div>
         </div>
       </section>
@@ -228,6 +241,7 @@
     const GAS_ENDPOINT = "https://script.google.com/macros/s/AKfycbyywLoW-hDbGrkYYL4vnT7txl7JpvlNhcZbmPy4Am8p6ji9QHpOdhq34VKqcrXeo66eKQ/exec";
     let allRows = [];
     let activeIdx = 0;
+    let rawMode = false;
     let savedPin = sessionStorage.getItem("hj_admin_pin") || "";
 
     function showToast(msg) {
@@ -235,6 +249,37 @@
       el.textContent = msg;
       clearTimeout(showToast._t);
       showToast._t = setTimeout(() => { el.textContent = ""; }, 3000);
+    }
+
+    function fmtSubmitted(s) {
+      if (!s) return "-";
+      const d = new Date(s);
+      if (!isNaN(d.getTime())) {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, "0");
+        const day = String(d.getDate()).padStart(2, "0");
+        const hh = String(d.getHours()).padStart(2, "0");
+        const mm = String(d.getMinutes()).padStart(2, "0");
+        return `${y}.${m}.${day} ${hh}:${mm}`;
+      }
+      return s;
+    }
+
+    function parseSections(fullText) {
+      if (!fullText) return [];
+      const lines = fullText.split(/\r?\n/);
+      const sections = [];
+      let cur = null;
+      lines.forEach((line) => {
+        if (/^[1-6]\.\s+/.test(line.trim())) {
+          if (cur) sections.push(cur);
+          cur = { title: line.trim(), body: [] };
+        } else if (cur) {
+          cur.body.push(line);
+        }
+      });
+      if (cur) sections.push(cur);
+      return sections.map((s) => ({ title: s.title, text: s.body.join("\n").trim() })).filter((s) => s.text);
     }
 
     async function loadRows(pin) {
@@ -301,10 +346,16 @@
           <div class="li-venue">${r.venue || "예식장 미입력"}</div>
           <div class="li-meta">
             <span class="tag">${r.comm || "소통 미선택"}</span>
-            <span class="tag">제출 ${r.submittedAt || "-"}</span>
+            <span class="tag">${fmtSubmitted(r.submittedAt)}</span>
           </div>
         `;
-        btn.addEventListener("click", () => { activeIdx = i; renderList(); });
+        btn.addEventListener("click", () => {
+          activeIdx = i;
+          renderList();
+          if (window.innerWidth <= 640) {
+            document.getElementById("detail-panel").scrollIntoView({ behavior: "smooth" });
+          }
+        });
         listEl.appendChild(btn);
       });
       renderDetail(rows[activeIdx]);
@@ -314,12 +365,42 @@
       document.getElementById("detail-empty").classList.add("hidden");
       document.getElementById("detail-content").classList.remove("hidden");
       document.getElementById("d-title").textContent = `${r.groom || "(신랑)"} · ${r.bride || "(신부)"}님 예식 회신`;
-      document.getElementById("d-sub").textContent = `제출시각: ${r.submittedAt || "-"} · 구글 시트 ${r.rowNum || ""}행`;
+      document.getElementById("d-sub").textContent = `제출시각: ${fmtSubmitted(r.submittedAt)} · 구글 시트 ${r.rowNum || ""}행`;
       document.getElementById("d-when").textContent = `${r.weddingDateTime || "-"} / ${r.venue || "-"}`;
       document.getElementById("d-phones").textContent = r.phones || "-";
       document.getElementById("d-comm").textContent = `${r.comm || "-"} / ${r.scriptMode || "-"}`;
       document.getElementById("d-docs").textContent = `서약: ${r.vowTitle || "-"} / 선언: ${r.declTitle || "-"}`;
       document.getElementById("d-full").textContent = r.fullText || "";
+
+      const cardsEl = document.getElementById("d-cards");
+      cardsEl.innerHTML = "";
+      const secs = parseSections(r.fullText || "");
+      if (secs.length) {
+        secs.forEach((s) => {
+          const box = document.createElement("div");
+          box.className = "resp-sec";
+          const h = document.createElement("div");
+          h.className = "resp-sec-title";
+          h.textContent = s.title;
+          const b = document.createElement("div");
+          b.className = "resp-sec-body";
+          b.textContent = s.text;
+          box.append(h, b);
+          cardsEl.appendChild(box);
+        });
+      } else {
+        const box = document.createElement("div");
+        box.className = "resp-sec";
+        const b = document.createElement("div");
+        b.className = "resp-sec-body";
+        b.textContent = r.fullText || "(내용 없음)";
+        box.appendChild(b);
+        cardsEl.appendChild(box);
+      }
+
+      document.getElementById("d-cards").classList.toggle("hidden", rawMode);
+      document.getElementById("d-full").classList.toggle("hidden", !rawMode);
+      document.getElementById("btn-toggle-view").textContent = rawMode ? "카드 보기" : "원문 보기";
 
       document.getElementById("btn-copy").onclick = async () => {
         try { await navigator.clipboard.writeText(r.fullText || ""); showToast("전체 내용을 복사했습니다."); }
@@ -335,6 +416,11 @@
       };
     }
 
+    document.getElementById("btn-toggle-view").addEventListener("click", () => {
+      rawMode = !rawMode;
+      const rows = filteredRows();
+      if (rows[activeIdx]) renderDetail(rows[activeIdx]);
+    });
     document.getElementById("btn-login").addEventListener("click", () => {
       const p = document.getElementById("pin-input").value.trim();
       if (!p) return;
